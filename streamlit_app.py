@@ -115,14 +115,25 @@ def main(use_file_paths: bool = True) -> None:
 
     # 3.2b Role-based navigation: Staff cannot see Data Preprocessing or Admin Panel
     sections = {
-        "Overview & Data Analysis": [pg_dashboard, pg_eda, pg_prep],
-        "Machine Learning Tasks": [pg_pred, pg_seg],
-        "Documentation": [pg_about],
-        "Administration": [pg_admin],
+        "Overview & Data Analysis": [
+            ("dashboard", pg_dashboard),
+            ("dataset_eda", pg_eda),
+            ("preprocessing", pg_prep),
+        ],
+        "Machine Learning Tasks": [
+            ("purchase_prediction", pg_pred),
+            ("session_segmentation", pg_seg),
+        ],
+        "Documentation": [
+            ("about", pg_about),
+        ],
+        "Administration": [
+            ("admin_panel", pg_admin),
+        ],
     }
     allowed_nav = {}
-    for title, pages in sections.items():
-        visible = [p for p in pages if auth.can_access(p.url_path)]
+    for title, items in sections.items():
+        visible = [page for key, page in items if auth.can_access(key)]
         if visible:
             allowed_nav[title] = visible
 
