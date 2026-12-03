@@ -21,7 +21,6 @@ from __future__ import annotations
 
 import pandas as pd
 import plotly.express as px
-import plotly.graph_objects as go
 import streamlit as st
 
 from src import data_loader, data_validation, ui
@@ -232,78 +231,59 @@ with c4, ui.chart_card("4. Weekend vs. Weekday Conversion Split", "Sunburst hier
 
 c5, c6 = st.columns(2)
 
-# Chart 5: Box Plot — Product-Related pages distribution by outcome
-with c5, ui.chart_card("5. Product Browsing Distribution by Outcome", "Box plot showing median, IQR, and mean of Product-Related pages viewed"):
-    p_box_df = df.assign(
-        Outcome=df["Revenue"].astype(bool).map({False: "No Purchase (False)", True: "Purchase (True)"})
+# Chart 5: Scatter Plot — Product Pages vs. Time Spent by Outcome
+with c5, ui.chart_card("5. Product Pages vs. Time Spent", "Scatter plot of Product-Related pages viewed vs. duration (minutes)"):
+    sample_df = df.sample(n=min(len(df), 1200), random_state=42).assign(
+        Outcome=lambda d: d["Revenue"].astype(bool).map({False: "No Purchase (False)", True: "Purchase (True)"}),
+        Product_Duration_Min=lambda d: (d["ProductRelated_Duration"] / 60.0).round(2),
     )
-    fig_prod = px.box(
-        p_box_df,
-        x="Outcome",
-        y="ProductRelated",
+    fig_prod = px.scatter(
+        sample_df,
+        x="ProductRelated",
+        y="Product_Duration_Min",
         color="Outcome",
-        points=False,
+        opacity=0.65,
+        hover_data=["Month", "VisitorType", "PageValues"],
         color_discrete_map={"No Purchase (False)": "#607D8B", "Purchase (True)": "#2F855A"},
-        labels={"ProductRelated": "Product-Related Pages Viewed", "Outcome": ""},
+        labels={
+            "ProductRelated": "Product-Related Pages Viewed",
+            "Product_Duration_Min": "Duration (Minutes)",
+            "Outcome": "",
+        },
     )
-    fig_prod.update_traces(boxmean=True)
     ui.apply_plotly_theme(fig_prod, height=320)
-    fig_prod.update_layout(showlegend=False)
+    fig_prod.update_layout(legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1))
     st.plotly_chart(fig_prod, use_container_width=True)
 
-# Chart 6: Radar / Polar Chart — Normalized session behavior profile
-with c6, ui.chart_card("6. Session Behavior Profile (Radar)", "Normalized 0-100 comparison of page visits, PageValues, Bounce & Exit rates"):
+# Chart 6: Grouped Bar Chart — Key Engagement Metrics by Outcome
+with c6, ui.chart_card("6. Key Engagement Metrics by Outcome", "Grouped bar comparison of PageValues, Bounce Rate (%), and Exit Rate (%)"):
     s_grp = (
         df.assign(Outcome=df["Revenue"].astype(bool).map({False: "No Purchase (False)", True: "Purchase (True)"}))
         .groupby("Outcome", as_index=False)
         .agg(
-            Administrative=("Administrative", "mean"),
-            Informational=("Informational", "mean"),
             PageValues=("PageValues", "mean"),
-            BounceRates=("BounceRates", lambda s: s.mean() * 100),
-            ExitRates=("ExitRates", lambda s: s.mean() * 100),
+            Bounce_Rate_Pct=("BounceRates", lambda s: s.mean() * 100),
+            Exit_Rate_Pct=("ExitRates", lambda s: s.mean() * 100),
         )
+        .round(2)
     )
-    metric_cols = ["Administrative", "Informational", "PageValues", "BounceRates", "ExitRates"]
-    metric_labels = ["Admin Pages", "Info Pages", "PageValues", "Bounce Rate (%)", "Exit Rate (%)"]
-
-    fig_beh = go.Figure()
-    color_map = {
-        "No Purchase (False)": ("#607D8B", "rgba(96, 125, 139, 0.22)"),
-        "Purchase (True)": ("#2F855A", "rgba(47, 133, 90, 0.28)"),
-    }
-    for _, row in s_grp.iterrows():
-        outcome_label = row["Outcome"]
-        raw_vals = [float(row[c]) for c in metric_cols]
-        if len(s_grp) > 1:
-            norm_vals = [
-                round((float(row[c]) / max(float(s_grp[c].max()), 1e-9)) * 100, 1)
-                for c in metric_cols
-            ]
-        else:
-            norm_vals = [100.0 for _ in metric_cols]
-
-        line_col, fill_col = color_map.get(outcome_label, ("#2F855A", "rgba(47, 133, 90, 0.25)"))
-        fig_beh.add_trace(
-            go.Scatterpolar(
-                r=norm_vals + [norm_vals[0]],
-                theta=metric_labels + [metric_labels[0]],
-                fill="toself",
-                name=outcome_label,
-                line=dict(color=line_col, width=2.5),
-                fillcolor=fill_col,
-                customdata=raw_vals + [raw_vals[0]],
-                hovertemplate="<b>%{theta}</b><br>Relative Index: %{r:.1f}/100<br>Actual Mean: %{customdata:.2f}<extra>"
-                + outcome_label
-                + "</extra>",
-            )
-        )
-
+    s_long = s_grp.melt("Outcome", var_name="Metric", value_name="Average")
+    s_long["Metric"] = s_long["Metric"].map({
+        "PageValues": "Avg PageValues",
+        "Bounce_Rate_Pct": "Avg Bounce Rate (%)",
+        "Exit_Rate_Pct": "Avg Exit Rate (%)",
+    })
+    fig_beh = px.bar(
+        s_long,
+        x="Metric",
+        y="Average",
+        color="Outcome",
+        barmode="group",
+        text="Average",
+        color_discrete_map={"No Purchase (False)": "#607D8B", "Purchase (True)": "#2F855A"},
+        labels={"Metric": "", "Average": "Average Value", "Outcome": ""},
+    )
+    fig_beh.update_traces(texttemplate="%{text:.2f}", textposition="outside")
     ui.apply_plotly_theme(fig_beh, height=320)
-    fig_beh.update_layout(
-        polar=dict(
-            radialaxis=dict(visible=True, range=[0, 105], ticksuffix="", showticklabels=True, tickfont=dict(size=10)),
-        ),
-        legend=dict(orientation="h", yanchor="bottom", y=-0.18, xanchor="center", x=0.5),
-    )
+    fig_beh.update_layout(legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1))
     st.plotly_chart(fig_beh, use_container_width=True)
