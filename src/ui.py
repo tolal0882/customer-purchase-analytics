@@ -34,28 +34,46 @@ PLOTLY_COLORWAY = ["#2F855A", "#153E2D", "#A7C957", "#D69E2E", "#3B7A57", "#607D
 
 CSS = f"""
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap');
 html, body, [class*="css"], .stApp {{
-    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    font-family: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif;
     color: {C['text']};
 }}
-.stApp {{ background-color: {C['background']}; }}
-header[data-testid="stHeader"] {{ background: transparent; }}
+.stApp {{
+    background: radial-gradient(circle at top right, #E7F2EA 0%, {C['background']} 42%, #EDF3EE 100%);
+}}
+header[data-testid="stHeader"] {{
+    background: rgba(243, 247, 243, 0.72);
+    backdrop-filter: blur(8px);
+}}
 .block-container {{
-    padding-top: 1.75rem !important;
-    padding-left: clamp(1rem, 2.5vw, 2.5rem) !important;
-    padding-right: clamp(1rem, 2.5vw, 2.5rem) !important;
+    padding-top: 1.5rem !important;
+    padding-left: clamp(1rem, 2.5vw, 2.4rem) !important;
+    padding-right: clamp(1rem, 2.5vw, 2.4rem) !important;
     padding-bottom: 3rem !important;
     max-width: 100% !important;
 }}
 
 /* Sidebar Styling */
 section[data-testid="stSidebar"] {{
-    background-color: {C['forest']};
-    border-right: 1px solid rgba(255,255,255,0.1);
+    background: linear-gradient(180deg, #103123 0%, {C['forest']} 55%, #1A4B37 100%);
+    border-right: 1px solid rgba(255,255,255,0.08);
+    box-shadow: 4px 0 24px rgba(16, 49, 35, 0.12);
 }}
 section[data-testid="stSidebar"] * {{ color: #ECF4EE; }}
-section[data-testid="stSidebar"] hr {{ border-color: rgba(255,255,255,0.15); }}
+section[data-testid="stSidebar"] hr {{ border-color: rgba(255,255,255,0.14); }}
+section[data-testid="stSidebar"] button {{
+    background: rgba(255,255,255,0.10) !important;
+    border: 1px solid rgba(255,255,255,0.18) !important;
+    color: #FFFFFF !important;
+    border-radius: 10px !important;
+    font-weight: 600 !important;
+    transition: all 0.18s ease !important;
+}}
+section[data-testid="stSidebar"] button:hover {{
+    background: rgba(167, 201, 87, 0.22) !important;
+    border-color: {C['accent']} !important;
+}}
 
 /* Categorized Native Sidebar Navigation with Vector Brand Icon */
 section[data-testid="stSidebar"] [data-testid="stSidebarNav"]::before {{
@@ -108,12 +126,13 @@ section[data-testid="stSidebar"] a[data-testid="stSidebarNavLink"][aria-current=
 
 /* Consistent Page Header Card */
 .page-header {{
-    background: {C['white']};
+    background: linear-gradient(135deg, #FFFFFF 0%, #F5FAF6 100%);
     border: 1px solid {C['border']};
-    border-radius: 16px;
-    padding: 1.3rem 1.55rem;
-    margin-bottom: 1.2rem;
-    box-shadow: 0 1px 4px rgba(21,62,45,0.05);
+    border-left: 5px solid {C['primary']};
+    border-radius: 18px;
+    padding: 1.35rem 1.65rem;
+    margin-bottom: 1.25rem;
+    box-shadow: 0 6px 20px rgba(21, 62, 45, 0.06);
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -121,25 +140,26 @@ section[data-testid="stSidebar"] a[data-testid="stSidebarNavLink"][aria-current=
     flex-wrap: wrap;
 }}
 .page-header .ph-cat {{
-    font-size: 0.75rem;
+    font-size: 0.72rem;
     font-weight: 700;
     text-transform: uppercase;
-    letter-spacing: 0.06em;
+    letter-spacing: 0.08em;
     color: {C['primary']};
-    margin-bottom: 0.2rem;
+    margin-bottom: 0.25rem;
 }}
 .page-header h1 {{
-    font-size: clamp(1.35rem, 2vw, 1.8rem);
-    font-weight: 700;
+    font-size: clamp(1.38rem, 2.1vw, 1.85rem);
+    font-weight: 800;
+    letter-spacing: -0.02em;
     color: {C['forest']};
     margin: 0;
     padding: 0;
-    line-height: 1.2;
+    line-height: 1.18;
 }}
 .page-header p {{
     color: {C['muted']};
-    margin: 0.35rem 0 0;
-    font-size: 0.94rem;
+    margin: 0.38rem 0 0;
+    font-size: 0.93rem;
     max-width: 960px;
 }}
 .page-header .badges {{
@@ -153,56 +173,93 @@ section[data-testid="stSidebar"] a[data-testid="stSidebarNavLink"][aria-current=
 .kpi {{
     background: {C['white']};
     border: 1px solid {C['border']};
-    border-radius: 14px;
-    padding: 1.05rem 1.2rem;
-    box-shadow: 0 1px 3px rgba(21,62,45,0.05);
+    border-top: 3px solid {C['primary']};
+    border-radius: 16px;
+    padding: 1.08rem 1.25rem;
+    box-shadow: 0 4px 14px rgba(21, 62, 45, 0.05);
     height: 100%;
-    margin-bottom: 0.7rem;
+    margin-bottom: 0.75rem;
+    transition: transform 0.18s ease, box-shadow 0.18s ease;
+}}
+.kpi:hover {{
+    transform: translateY(-2px);
+    box-shadow: 0 8px 22px rgba(21, 62, 45, 0.09);
 }}
 .kpi .l {{
-    font-size: 0.74rem;
-    font-weight: 600;
+    font-size: 0.72rem;
+    font-weight: 700;
     text-transform: uppercase;
-    letter-spacing: 0.045em;
+    letter-spacing: 0.06em;
     color: {C['muted']};
 }}
 .kpi .v {{
-    font-size: clamp(1.3rem, 1.8vw, 1.7rem);
-    font-weight: 700;
+    font-size: clamp(1.32rem, 1.85vw, 1.75rem);
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
     color: {C['forest']};
-    margin-top: 0.2rem;
-    line-height: 1.2;
+    margin-top: 0.22rem;
+    line-height: 1.18;
 }}
 .kpi .h {{
     font-size: 0.78rem;
     color: {C['muted']};
-    margin-top: 0.22rem;
+    margin-top: 0.25rem;
 }}
 
 /* Containers & Chart Cards */
 div[data-testid="stVerticalBlockBorderWrapper"] {{
     background: {C['white']};
-    border-radius: 14px;
-    border-color: {C['border']};
-    box-shadow: 0 1px 3px rgba(21,62,45,0.04);
+    border-radius: 18px !important;
+    border: 1px solid {C['border']} !important;
+    box-shadow: 0 4px 16px rgba(21, 62, 45, 0.05);
+    transition: box-shadow 0.18s ease;
+}}
+div[data-testid="stVerticalBlockBorderWrapper"]:hover {{
+    box-shadow: 0 8px 24px rgba(21, 62, 45, 0.08);
 }}
 div[data-testid="stMetric"] {{
     background: {C['white']};
     border: 1px solid {C['border']};
-    border-radius: 14px;
+    border-radius: 16px;
     padding: 0.95rem 1.1rem;
-    box-shadow: 0 1px 3px rgba(21,62,45,0.05);
+    box-shadow: 0 4px 14px rgba(21, 62, 45, 0.05);
 }}
 .card-title {{
-    font-weight: 600;
+    font-weight: 700;
     color: {C['forest']};
-    font-size: 1.06rem;
+    font-size: 1.05rem;
+    letter-spacing: -0.01em;
     margin-bottom: 0.12rem;
 }}
 .card-sub {{
     color: {C['muted']};
-    font-size: 0.84rem;
-    margin-bottom: 0.55rem;
+    font-size: 0.83rem;
+    margin-bottom: 0.6rem;
+}}
+
+/* Modern Pill Tabs */
+div[data-baseweb="tab-list"] {{
+    background: #E7F0EA;
+    padding: 0.35rem;
+    border-radius: 14px;
+    gap: 0.35rem;
+    border: 1px solid {C['border']};
+    margin-bottom: 0.75rem;
+}}
+button[data-baseweb="tab"] {{
+    border-radius: 10px !important;
+    padding: 0.5rem 1rem !important;
+    font-weight: 600 !important;
+    color: {C['forest']} !important;
+    transition: all 0.15s ease !important;
+}}
+button[data-baseweb="tab"][aria-selected="true"] {{
+    background: {C['primary']} !important;
+    color: #FFFFFF !important;
+    box-shadow: 0 3px 10px rgba(47, 133, 90, 0.28) !important;
+}}
+div[data-baseweb="tab-highlight"] {{
+    display: none !important;
 }}
 
 /* Status Badges */

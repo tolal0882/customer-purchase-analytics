@@ -124,16 +124,32 @@ def log_event(username: str, action: str) -> None:
 # 5. LOGIN PAGE UI
 # =============================================================================
 def render_login_page() -> None:
-    _, mid, _ = st.columns([1, 1.3, 1])
+    _, mid, _ = st.columns([0.9, 1.4, 0.9])
     with mid:
-        st.markdown("<div style='height:3rem'></div>", unsafe_allow_html=True)
+        st.markdown("<div style='height:1.8rem'></div>", unsafe_allow_html=True)
         with st.container(border=True):
-            st.markdown("### :material/lock: Sign in")
-            st.caption("Online Shopping Purchase Intention & Session Segmentation")
+            st.markdown(
+                """
+                <div style="background:linear-gradient(135deg,#153E2D 0%,#2F855A 100%);
+                            border-radius:14px;padding:1.4rem 1.5rem;margin-bottom:1.1rem;color:#FFFFFF;">
+                    <div style="font-size:0.72rem;font-weight:700;letter-spacing:0.08em;
+                                text-transform:uppercase;color:#A7C957;margin-bottom:0.25rem;">
+                        UCI Online Shoppers ML Platform
+                    </div>
+                    <div style="font-size:1.55rem;font-weight:800;line-height:1.2;color:#FFFFFF;">
+                        Welcome Back
+                    </div>
+                    <div style="font-size:0.86rem;opacity:0.9;margin-top:0.35rem;color:#ECF4EE;">
+                        Sign in to access Customer Purchase Analytics, Prediction &amp; Segmentation.
+                    </div>
+                </div>
+                """,
+                unsafe_allow_html=True,
+            )
             with st.form("login_form", clear_on_submit=False):
-                username = st.text_input("Username", placeholder="admin or staff")
+                username = st.text_input("Username", placeholder="Enter username (admin or staff)")
                 password = st.text_input("Password", type="password", placeholder="Enter password")
-                submitted = st.form_submit_button("Log in", type="primary", use_container_width=True)
+                submitted = st.form_submit_button("Sign In", icon=":material/login:", type="primary", use_container_width=True)
             if submitted:
                 user = authenticate(username, password)
                 if user:
@@ -143,12 +159,25 @@ def render_login_page() -> None:
                 else:
                     log_event((username or "unknown").strip().lower() or "unknown", "Failed login")
                     st.error("Invalid username or password.")
-            st.info(
-                "**Local demo mode (mock accounts)**\n\n"
-                "- Admin: `admin` / `admin123`\n"
-                "- Staff: `staff` / `staff123`",
-                icon=":material/info:",
+
+            st.markdown(
+                "<div style='text-align:center;font-size:0.78rem;color:#5C6F68;margin:0.65rem 0 0.45rem;"
+                "font-weight:600;text-transform:uppercase;letter-spacing:0.06em;'>Quick Localhost Demo Login</div>",
+                unsafe_allow_html=True,
             )
+            d1, d2 = st.columns(2)
+            if d1.button("Demo Admin (admin / admin123)", icon=":material/admin_panel_settings:", use_container_width=True):
+                user = authenticate("admin", "admin123")
+                if user:
+                    st.session_state["auth_user"] = user
+                    log_event(user["username"], "Login (Demo)")
+                    st.rerun()
+            if d2.button("Demo Staff (staff / staff123)", icon=":material/person:", use_container_width=True):
+                user = authenticate("staff", "staff123")
+                if user:
+                    st.session_state["auth_user"] = user
+                    log_event(user["username"], "Login (Demo)")
+                    st.rerun()
 
 
 def render_sidebar_badge() -> None:
