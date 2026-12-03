@@ -72,7 +72,7 @@ def _page_about():
 # =============================================================================
 # 3. APPLICATION SHELL, SIDEBAR NAVIGATION & LIVE STATUS PANEL
 # =============================================================================
-def main() -> None:
+def main(use_file_paths: bool = True) -> None:
     # 3.1 Configure browser tab title, icon, wide layout, and inject Forest Green CSS
     st.set_page_config(
         page_title="Online Shopping Purchase Intention & Session Segmentation",
@@ -82,13 +82,24 @@ def main() -> None:
     )
     ui.inject_css()
 
-    # 3.2 Register the 6 required application pages with Material UI vector icons
-    pg_dashboard = st.Page(_page_dashboard, title="Dashboard", icon=":material/space_dashboard:", url_path="dashboard", default=True)
-    pg_eda = st.Page(_page_dataset_eda, title="Dataset Explorer & EDA", icon=":material/query_stats:", url_path="dataset_eda")
-    pg_prep = st.Page(_page_preprocessing, title="Data Preprocessing", icon=":material/tune:", url_path="preprocessing")
-    pg_pred = st.Page(_page_purchase_prediction, title="Purchase Prediction", icon=":material/online_prediction:", url_path="purchase_prediction")
-    pg_seg = st.Page(_page_session_segmentation, title="Session Segmentation", icon=":material/hub:", url_path="session_segmentation")
-    pg_about = st.Page(_page_about, title="About Project", icon=":material/menu_book:", url_path="about")
+    # 3.2 Register the 6 required application pages with Material UI vector icons.
+    # When running locally via `streamlit_app.py`, pass real file paths so Streamlit's
+    # `runOnSave = true` file watcher auto-reruns the browser whenever ANY page in
+    # `app_pages/` is edited and saved. When launched from `frontend/app.py`, use callables.
+    if use_file_paths:
+        pg_dashboard = st.Page("app_pages/dashboard.py", title="Dashboard", icon=":material/space_dashboard:", url_path="dashboard", default=True)
+        pg_eda = st.Page("app_pages/dataset_eda.py", title="Dataset Explorer & EDA", icon=":material/query_stats:", url_path="dataset_eda")
+        pg_prep = st.Page("app_pages/preprocessing.py", title="Data Preprocessing", icon=":material/tune:", url_path="preprocessing")
+        pg_pred = st.Page("app_pages/purchase_prediction.py", title="Purchase Prediction", icon=":material/online_prediction:", url_path="purchase_prediction")
+        pg_seg = st.Page("app_pages/session_segmentation.py", title="Session Segmentation", icon=":material/hub:", url_path="session_segmentation")
+        pg_about = st.Page("app_pages/about.py", title="About Project", icon=":material/menu_book:", url_path="about")
+    else:
+        pg_dashboard = st.Page(_page_dashboard, title="Dashboard", icon=":material/space_dashboard:", url_path="dashboard", default=True)
+        pg_eda = st.Page(_page_dataset_eda, title="Dataset Explorer & EDA", icon=":material/query_stats:", url_path="dataset_eda")
+        pg_prep = st.Page(_page_preprocessing, title="Data Preprocessing", icon=":material/tune:", url_path="preprocessing")
+        pg_pred = st.Page(_page_purchase_prediction, title="Purchase Prediction", icon=":material/online_prediction:", url_path="purchase_prediction")
+        pg_seg = st.Page(_page_session_segmentation, title="Session Segmentation", icon=":material/hub:", url_path="session_segmentation")
+        pg_about = st.Page(_page_about, title="About Project", icon=":material/menu_book:", url_path="about")
 
     nav = st.navigation(
         {

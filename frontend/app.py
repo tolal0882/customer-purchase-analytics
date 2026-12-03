@@ -19,4 +19,4 @@ import streamlit_app as _app_mod
 importlib.reload(_ui_mod)
 importlib.reload(_app_mod)
 
-_app_mod.main()
+_app_mod.main(use_file_paths=False)
