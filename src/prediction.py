@@ -61,7 +61,7 @@ def validate_prediction_inputs(input_values: dict, required_features: list[str])
 #    probability, computes per-feature probability shifts relative to the
 #    training baseline, and logs the prediction to local history.
 # =============================================================================
-def predict_session(input_values: dict, model_id: str | None = None) -> dict:
+def predict_session(input_values: dict, model_id: str | None = None, username: str | None = None) -> dict:
     """Run purchase intention prediction on a single session using a saved compatible pipeline."""
     bundle = model_manager.load_classifier_bundle(model_id)
     if bundle is None:
@@ -109,6 +109,7 @@ def predict_session(input_values: dict, model_id: str | None = None) -> dict:
         "includes_pagevalues": "PageValues" in req_features,
         "inputs": {f: input_values[f] for f in req_features},
         "feature_effects": effects[:10],
+        "username": username or "anonymous",
     }
     append_prediction_history(result)
     return result
@@ -125,6 +126,7 @@ def append_prediction_history(record: dict) -> None:
     entry = {
         "prediction_id": len(history) + 1,
         "timestamp": record["timestamp"],
+        "username": record.get("username", "anonymous"),
         "model_name": record["model_name"],
         "model_id": record["model_id"],
         "predicted_class": record["predicted_class"],
@@ -158,7 +160,17 @@ def load_prediction_history() -> list[dict]:
         return []
 
 
-def clear_prediction_history() -> None:
+def clear_prediction_history(username: str | None = None) -> None:
+    """Clear all history (username=None) or only the given user's records."""
+    if username is not None:
+        remaining = [h for h in load_prediction_history() if h.get("username") != username]
+        _MEM_HISTORY.clear()
+        _MEM_HISTORY.extend(remaining)
+        try:
+            HISTORY_PATH.write_text(json.dumps(remaining, indent=2, default=str), encoding="utf-8")
+        except Exception:
+            pass
+        return
     _MEM_HISTORY.clear()
     try:
         if HISTORY_PATH.exists():

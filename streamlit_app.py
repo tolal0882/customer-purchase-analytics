@@ -24,6 +24,7 @@ if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
 
 from src import (
+    auth,
     classification,
     clustering,
     data_loader,
@@ -36,7 +37,7 @@ from src import (
 )
 
 # Reload src/ modules on every rerun so local code edits update the UI immediately
-for _mod in (ui, data_validation, data_loader, preprocessing, evaluation, model_manager, classification, prediction, clustering):
+for _mod in (ui, auth, data_validation, data_loader, preprocessing, evaluation, model_manager, classification, prediction, clustering):
     importlib.reload(_mod)
 
 
@@ -69,6 +70,10 @@ def _page_about():
     runpy.run_path(str(ROOT_DIR / "app_pages" / "about.py"), run_name="__main__")
 
 
+def _page_admin_panel():
+    runpy.run_path(str(ROOT_DIR / "app_pages" / "admin_panel.py"), run_name="__main__")
+
+
 # =============================================================================
 # 3. APPLICATION SHELL, SIDEBAR NAVIGATION & LIVE STATUS PANEL
 # =============================================================================
@@ -82,6 +87,11 @@ def main(use_file_paths: bool = True) -> None:
     )
     ui.inject_css()
 
+    # 3.1b Login gate: nothing else renders until the user signs in (mock accounts, see src/auth.py)
+    if not auth.is_logged_in():
+        auth.render_login_page()
+        st.stop()
+
     # 3.2 Register the 6 required application pages with Material UI vector icons.
     # When running locally via `streamlit_app.py`, pass real file paths so Streamlit's
     # `runOnSave = true` file watcher auto-reruns the browser whenever ANY page in
@@ -93,6 +103,7 @@ def main(use_file_paths: bool = True) -> None:
         pg_pred = st.Page("app_pages/purchase_prediction.py", title="Purchase Prediction", icon=":material/online_prediction:", url_path="purchase_prediction")
         pg_seg = st.Page("app_pages/session_segmentation.py", title="Session Segmentation", icon=":material/hub:", url_path="session_segmentation")
         pg_about = st.Page("app_pages/about.py", title="About Project", icon=":material/menu_book:", url_path="about")
+        pg_admin = st.Page("app_pages/admin_panel.py", title="Admin Panel", icon=":material/admin_panel_settings:", url_path="admin_panel")
     else:
         pg_dashboard = st.Page(_page_dashboard, title="Dashboard", icon=":material/space_dashboard:", url_path="dashboard", default=True)
         pg_eda = st.Page(_page_dataset_eda, title="Dataset Explorer & EDA", icon=":material/query_stats:", url_path="dataset_eda")
@@ -100,15 +111,22 @@ def main(use_file_paths: bool = True) -> None:
         pg_pred = st.Page(_page_purchase_prediction, title="Purchase Prediction", icon=":material/online_prediction:", url_path="purchase_prediction")
         pg_seg = st.Page(_page_session_segmentation, title="Session Segmentation", icon=":material/hub:", url_path="session_segmentation")
         pg_about = st.Page(_page_about, title="About Project", icon=":material/menu_book:", url_path="about")
+        pg_admin = st.Page(_page_admin_panel, title="Admin Panel", icon=":material/admin_panel_settings:", url_path="admin_panel")
 
-    nav = st.navigation(
-        {
-            "Overview & Data Analysis": [pg_dashboard, pg_eda, pg_prep],
-            "Machine Learning Tasks": [pg_pred, pg_seg],
-            "Documentation": [pg_about],
-        },
-        position="sidebar",
-    )
+    # 3.2b Role-based navigation: Staff cannot see Data Preprocessing or Admin Panel
+    sections = {
+        "Overview & Data Analysis": [pg_dashboard, pg_eda, pg_prep],
+        "Machine Learning Tasks": [pg_pred, pg_seg],
+        "Documentation": [pg_about],
+        "Administration": [pg_admin],
+    }
+    allowed_nav = {}
+    for title, pages in sections.items():
+        visible = [p for p in pages if auth.can_access(p.url_path)]
+        if visible:
+            allowed_nav[title] = visible
+
+    nav = st.navigation(allowed_nav, position="sidebar")
 
     # 3.3 Render live dataset & active model summary card inside the sidebar
     file_meta = data_loader.get_file_metadata()
@@ -131,6 +149,8 @@ def main(use_file_paths: bool = True) -> None:
             f'</div>',
             unsafe_allow_html=True,
         )
+
+    auth.render_sidebar_badge()
 
     # 3.4 Execute the currently selected page
     nav.run()

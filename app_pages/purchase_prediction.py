@@ -16,7 +16,7 @@ import plotly.express as px
 import plotly.graph_objects as go
 import streamlit as st
 
-from src import classification, data_loader, data_validation, model_manager, prediction, ui
+from src import auth, classification, data_loader, data_validation, model_manager, prediction, ui
 
 ui.inject_css()
 df_raw = data_loader.require_dataset()
@@ -499,7 +499,9 @@ with tab_pred:
         if pred_submitted or "last_session_prediction" not in st.session_state:
             try:
                 st.session_state["last_session_prediction"] = prediction.predict_session(
-                    input_payload, model_id=chosen_model_id
+                    input_payload,
+                    model_id=chosen_model_id,
+                    username=(auth.current_user() or {}).get("username"),
                 )
             except Exception as exc:
                 st.error(str(exc))
@@ -555,6 +557,11 @@ with tab_hist:
         "dataset purchase transactions in <code>online_shoppers_intention.csv</code>."
     )
     hist_items = prediction.load_prediction_history()
+    _me = auth.current_user() or {}
+    # Staff only see their own predictions; Admin sees everyone's
+    if not auth.is_admin():
+        hist_items = [h for h in hist_items if h.get("username") == _me.get("username")]
+    st.caption(f"Showing predictions for: **{'all users' if auth.is_admin() else _me.get('username', 'unknown')}**")
     if not hist_items:
         ui.empty_state(
             "No Local Predictions Logged Yet",
@@ -582,7 +589,7 @@ with tab_hist:
             use_container_width=True,
         )
         if hb2.button("Clear Local Prediction History", icon=":material/delete_outline:", use_container_width=True):
-            prediction.clear_prediction_history()
+            prediction.clear_prediction_history(None if auth.is_admin() else _me.get("username"))
             st.rerun()
 
         with ui.chart_card("Prediction History Log"):
