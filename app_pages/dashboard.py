@@ -239,7 +239,7 @@ with c5, ui.chart_card("5. Product Browsing Behavior by Purchase Outcome", "Aver
 # Chart 6: Session behavior overview across page types & interaction metrics
 with c6, ui.chart_card("6. Session Behavior Overview", "Mean page visits and interaction rates (Bounce, Exit, PageValues) by outcome"):
     s_grp = (
-        df.assign(Outcome=df["Revenue"].astype(bool).map({False: "No Purchase (False)", True: "Purchase (True)"}))
+        df.assign(Outcome=df["Revenue"].astype(bool).map({False: "No Purchase", True: "Purchase"}))
         .groupby("Outcome", as_index=False)
         .agg(
             Administrative=("Administrative", "mean"),
