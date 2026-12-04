@@ -12,3 +12,6 @@ models/clustering/*.joblib
 # OS & temporary files
 .DS_Store
 ds_project.zip
+
+# Local user accounts (password hashes) created via Admin Panel
+data/users.json

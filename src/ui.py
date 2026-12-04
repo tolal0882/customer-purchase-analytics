@@ -121,7 +121,34 @@ section[data-testid="stSidebar"] a[data-testid="stSidebarNavLink"][aria-current=
     border: 1px solid rgba(255,255,255,0.12);
     border-radius: 12px;
     padding: 0.8rem 0.9rem;
-    margin-top: 0.5rem;
+    margin: 0;
+}}
+
+/* Unified account card (avatar + name + role + Logout) */
+.st-key-user_card {{
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.16);
+    border-radius: 14px;
+    padding: 0.9rem 0.9rem 0.8rem;
+    margin-top: 0.75rem;
+}}
+.st-key-user_card .uc-row {{ display: flex; align-items: center; gap: 0.75rem; }}
+.st-key-user_card .uc-avatar {{
+    width: 42px; height: 42px; min-width: 42px;
+    border-radius: 50%;
+    background: {C['accent']};
+    color: {C['forest']} !important;
+    font-weight: 800; font-size: 1.1rem;
+    display: flex; align-items: center; justify-content: center;
+}}
+.st-key-user_card .uc-label {{
+    font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.07em; opacity: 0.7;
+}}
+.st-key-user_card .uc-name {{ font-weight: 700; font-size: 0.95rem; line-height: 1.25; color: #FFFFFF; }}
+.st-key-user_card .uc-role {{
+    display: inline-block; margin-top: 0.25rem;
+    padding: 0.08rem 0.6rem; border-radius: 999px;
+    font-size: 0.7rem; font-weight: 700; color: {C['forest']} !important;
 }}
 
 /* Consistent Page Header Card */

@@ -13,6 +13,7 @@ from __future__ import annotations
 import hashlib
 import hmac
 import json
+import secrets
 import tempfile
 from datetime import datetime
 from pathlib import Path
@@ -34,15 +35,41 @@ _RAW_DEMO = {
     "staff": {"password": "staff123", "role": "Staff", "display_name": "Marketing Staff"},
 }
 
-USERS: dict[str, dict] = {}
-for _uname, _info in _RAW_DEMO.items():
-    _salt = f"uci-shoppers-{_uname}"
-    USERS[_uname] = {
-        "salt": _salt,
-        "password_hash": _hash_password(_info["password"], _salt),
-        "role": _info["role"],
-        "display_name": _info["display_name"],
+# Users are stored in data/users.json so accounts created in the Admin Panel persist across restarts.
+USERS_PATH = Path(__file__).resolve().parent.parent / "data" / "users.json"
+ROLES = ["Admin", "Staff"]
+
+
+def _new_record(password: str, role: str, display_name: str, username: str, active: bool = True) -> dict:
+    salt = f"uci-shoppers-{username}-{secrets.token_hex(4)}"
+    return {
+        "salt": salt,
+        "password_hash": _hash_password(password, salt),
+        "role": role,
+        "display_name": display_name,
+        "active": active,
+        "created_at": datetime.now().isoformat(timespec="seconds"),
     }
+
+
+def load_users() -> dict[str, dict]:
+    """Load all users from disk; seed the two demo accounts on first run."""
+    if USERS_PATH.exists():
+        try:
+            return json.loads(USERS_PATH.read_text(encoding="utf-8"))
+        except Exception:
+            pass
+    users = {u: _new_record(i["password"], i["role"], i["display_name"], u) for u, i in _RAW_DEMO.items()}
+    save_users(users)
+    return users
+
+
+def save_users(users: dict[str, dict]) -> None:
+    try:
+        USERS_PATH.parent.mkdir(parents=True, exist_ok=True)
+        USERS_PATH.write_text(json.dumps(users, indent=2), encoding="utf-8")
+    except Exception:
+        pass
 
 # =============================================================================
 # 2. ROLE → ALLOWED PAGES (url_path values used in streamlit_app.py)
@@ -60,13 +87,77 @@ AUDIT_PATH = Path(tempfile.gettempdir()) / "uci_online_shoppers_audit_log.json"
 # =============================================================================
 def authenticate(username: str, password: str) -> dict | None:
     """Return the user record if credentials are valid, else None."""
-    rec = USERS.get((username or "").strip().lower())
-    if rec is None:
+    rec = load_users().get((username or "").strip().lower())
+    if rec is None or not rec.get("active", True):
         return None
     candidate = _hash_password(password or "", rec["salt"])
     if not hmac.compare_digest(candidate, rec["password_hash"]):
         return None
     return {"username": (username or "").strip().lower(), "role": rec["role"], "display_name": rec["display_name"]}
+
+
+# =============================================================================
+# 3b. USER MANAGEMENT (used by the Admin Panel): add, edit, reset password, delete
+# =============================================================================
+def create_user(username: str, display_name: str, role: str, password: str) -> str | None:
+    """Create a user. Returns an error message, or None on success."""
+    username = (username or "").strip().lower()
+    if not username or not username.replace("_", "").replace(".", "").isalnum():
+        return "Username may only contain letters, numbers, '_' and '.'."
+    if len(password or "") < 6:
+        return "Password must be at least 6 characters."
+    if role not in ROLES:
+        return "Invalid role."
+    users = load_users()
+    if username in users:
+        return f"Username '{username}' already exists."
+    users[username] = _new_record(password, role, (display_name or username).strip(), username)
+    save_users(users)
+    return None
+
+
+def _active_admins(users: dict[str, dict]) -> list[str]:
+    return [u for u, r in users.items() if r["role"] == "Admin" and r.get("active", True)]
+
+
+def update_user(username: str, display_name: str, role: str, active: bool, new_password: str = "") -> str | None:
+    """Edit a user. Blocks removing the last active Admin. Returns an error message or None."""
+    users = load_users()
+    if username not in users:
+        return "User not found."
+    if new_password and len(new_password) < 6:
+        return "New password must be at least 6 characters."
+    was_active_admin = username in _active_admins(users)
+    if was_active_admin and (role != "Admin" or not active) and len(_active_admins(users)) <= 1:
+        return "You cannot demote or disable the last active Admin."
+    rec = users[username]
+    rec["display_name"] = (display_name or username).strip()
+    rec["role"] = role
+    rec["active"] = bool(active)
+    if new_password:
+        rec["salt"] = f"uci-shoppers-{username}-{secrets.token_hex(4)}"
+        rec["password_hash"] = _hash_password(new_password, rec["salt"])
+    save_users(users)
+    # keep the signed-in session in sync if the admin edited themselves
+    me = current_user()
+    if me and me["username"] == username:
+        st.session_state["auth_user"] = {"username": username, "role": role, "display_name": rec["display_name"]}
+    return None
+
+
+def delete_user(username: str) -> str | None:
+    """Delete a user. Blocks deleting yourself or the last active Admin."""
+    users = load_users()
+    me = current_user()
+    if username not in users:
+        return "User not found."
+    if me and me["username"] == username:
+        return "You cannot delete your own account while signed in."
+    if username in _active_admins(users) and len(_active_admins(users)) <= 1:
+        return "You cannot delete the last active Admin."
+    del users[username]
+    save_users(users)
+    return None
 
 
 def is_logged_in() -> bool:
@@ -124,6 +215,19 @@ def log_event(username: str, action: str) -> None:
 # 5. LOGIN PAGE UI
 # =============================================================================
 def render_login_page() -> None:
+    # Hide the sidebar completely (and its toggle) until the user is signed in
+    st.markdown(
+        """
+        <style>
+        section[data-testid="stSidebar"],
+        div[data-testid="stSidebarCollapsedControl"],
+        div[data-testid="collapsedControl"],
+        button[data-testid="stExpandSidebarButton"],
+        div[data-testid="stSidebarNav"] { display: none !important; }
+        </style>
+        """,
+        unsafe_allow_html=True,
+    )
     _, mid, _ = st.columns([0.9, 1.4, 0.9])
     with mid:
         st.markdown("<div style='height:1.8rem'></div>", unsafe_allow_html=True)
@@ -165,32 +269,53 @@ def render_login_page() -> None:
                 "font-weight:600;text-transform:uppercase;letter-spacing:0.06em;'>Quick Localhost Demo Login</div>",
                 unsafe_allow_html=True,
             )
+            def _demo_login(uname: str) -> None:
+                """One-click demo login. Re-creates the demo account if it was deleted in the Admin Panel."""
+                info = _RAW_DEMO[uname]
+                users = load_users()
+                if uname not in users:
+                    users[uname] = _new_record(info["password"], info["role"], info["display_name"], uname)
+                    save_users(users)
+                user = authenticate(uname, info["password"])
+                if user:
+                    st.session_state["auth_user"] = user
+                    log_event(user["username"], "Login (Demo)")
+                    st.rerun()
+                st.error(
+                    f"Demo account '{uname}' was changed or disabled in the Admin Panel. "
+                    "Sign in with the form above instead."
+                )
+
             d1, d2 = st.columns(2)
             if d1.button("Demo Admin (admin / admin123)", icon=":material/admin_panel_settings:", use_container_width=True):
-                user = authenticate("admin", "admin123")
-                if user:
-                    st.session_state["auth_user"] = user
-                    log_event(user["username"], "Login (Demo)")
-                    st.rerun()
+                _demo_login("admin")
             if d2.button("Demo Staff (staff / staff123)", icon=":material/person:", use_container_width=True):
-                user = authenticate("staff", "staff123")
-                if user:
-                    st.session_state["auth_user"] = user
-                    log_event(user["username"], "Login (Demo)")
-                    st.rerun()
+                _demo_login("staff")
 
 
 def render_sidebar_badge() -> None:
-    """Show the signed-in user and a Logout button in the sidebar."""
+    """Show one unified account card (avatar, name, role) with a Logout button inside it."""
     user = current_user()
     if not user:
         return
+    initial = (user["display_name"][:1] or "U").upper()
+    role_color = "#A7C957" if user["role"] == "Admin" else "#8FD3B0"
     with st.sidebar:
-        st.markdown(
-            f"<div class='side-panel'><b>Signed in as</b><br>"
-            f"<span style='opacity:0.88'>{user['display_name']} · {user['role']}</span></div>",
-            unsafe_allow_html=True,
-        )
-        if st.button("Logout", icon=":material/logout:", use_container_width=True, key="logout_btn"):
-            logout()
-            st.rerun()
+        # `key` adds the CSS class .st-key-user_card, styled in src/ui.py
+        with st.container(key="user_card"):
+            st.markdown(
+                f"""
+                <div class="uc-row">
+                    <div class="uc-avatar">{initial}</div>
+                    <div class="uc-info">
+                        <div class="uc-label">Signed in as</div>
+                        <div class="uc-name">{user['display_name']}</div>
+                        <span class="uc-role" style="background:{role_color};">{user['role']}</span>
+                    </div>
+                </div>
+                """,
+                unsafe_allow_html=True,
+            )
+            if st.button("Logout", icon=":material/logout:", use_container_width=True, key="logout_btn"):
+                logout()
+                st.rerun()

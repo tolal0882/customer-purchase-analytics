@@ -83,7 +83,7 @@ def main(use_file_paths: bool = True) -> None:
         page_title="Online Shopping Purchase Intention & Session Segmentation",
         page_icon=":material/shopping_bag:",
         layout="wide",
-        initial_sidebar_state="auto",
+        initial_sidebar_state="auto" if auth.is_logged_in() else "collapsed",
     )
     ui.inject_css()
 

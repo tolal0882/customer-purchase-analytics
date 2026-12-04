@@ -1,191 +1,113 @@
 """
-PAGE 6 — About Project (Section 8):
-  Includes:
-    - Project introduction & problem statement
-    - Research objectives & research questions
-    - Dataset description, official UCI source, CC BY 4.0 license & citation
-    - CRISP-DM methodology
-    - Classification methodology, Clustering methodology & Evaluation metrics
-    - Actual experimental results dynamically loaded from trained models
-    - Methodological limitations (session-level scope, not long-term customer identities
-      or validated real-time early-session prediction)
-    - References
+PAGE 6 — About the System:
+  Explains the system itself (not the full project implementation):
+    - What the system does and who uses it
+    - Main features (pages) and what each is used for
+    - User roles & access (Admin vs. Staff)
+    - Quick start guide
+    - Data source, technology stack & system limitations
 """
 from __future__ import annotations
 
-import json
 import pandas as pd
 import streamlit as st
 
-from src import data_loader, data_validation, model_manager, ui
+from src import auth, data_loader, data_validation, ui
 
 ui.inject_css()
 df_raw = data_loader.require_dataset()
 val_report = data_validation.validate_dataset(df_raw)
+user = auth.current_user() or {}
 
 ui.page_header(
-    title="About Project & Academic Methodology",
-    subtitle="Online Shopping Purchase Intention Prediction and Session Behavior Segmentation Using Machine Learning — An Interactive Data Science Application Using Streamlit.",
-    category="Page 6 · Academic Documentation & CRISP-DM Methodology",
+    title="About the System",
+    subtitle="Online Shopping Purchase Intention & Session Segmentation — a web-based analytics tool that helps teams understand shopper behavior and estimate who is likely to buy.",
+    category="Page 6 · System Overview",
     badges=[
-        ("UCI Dataset ID #468 (12,330 Sessions)", "ok"),
-        ("CRISP-DM Lifecycle", "info"),
-        ("License: CC BY 4.0", "neutral"),
+        (f"{val_report['n_rows']:,} Sessions Loaded", "ok"),
+        (f"Signed in: {user.get('role', 'Guest')}", "info"),
+        ("Streamlit Web App", "neutral"),
     ],
 )
 
 # =============================================================================
-# 1. INTRODUCTION, PROBLEM STATEMENT, RESEARCH OBJECTIVES & QUESTIONS
+# 1. WHAT THE SYSTEM DOES & WHO USES IT
 # =============================================================================
 c1, c2 = st.columns(2)
-with c1, ui.chart_card("1. Project Introduction & Problem Statement"):
+with c1, ui.chart_card("What Is This System?", "Purpose and value"):
     st.markdown(
         """
-        **Project Introduction:**
-        E-commerce platforms record rich session-level telemetry describing how visitors navigate administrative, informational, and product-related pages. However, the vast majority of browsing sessions end without a transaction. In the **UCI Online Shoppers Purchasing Intention Dataset**, **84.53% (`10,422`)** of the **`12,330`** recorded sessions do not convert, while only **15.47% (`1,908`)** finalize with a purchase (`Revenue = True`).
+        This system analyzes **online shopping sessions** to answer two business questions:
 
-        **Problem Statement:**
-        Analyzing raw web analytics logs manually cannot reliably separate high-intent purchasing sessions from casual browsing or high-bounce traffic. This project applies a rigorous **CRISP-DM** workflow combining **Supervised Learning (Binary Classification)** to predict session purchase intention and **Unsupervised Learning (K-Means Clustering)** to segment shopping sessions into interpretable behavioral groups.
+        1. **Will this session end in a purchase?**  
+           It estimates the purchase probability of a session using machine learning.
+        2. **What types of shopping behavior exist?**  
+           It groups sessions into behavior segments (for example quick browsers vs. engaged shoppers).
+
+        Teams use the results to understand conversion, spot high-intent visitors, and plan marketing actions.
         """
     )
 
-with c2, ui.chart_card("2. Research Objectives & Research Questions"):
+with c2, ui.chart_card("Who Uses It?", "Stakeholders and access levels"):
     st.markdown(
         """
-        **Research Objectives:**
-        1. **Supervised Purchase Intention Prediction:** Train, cross-validate, and compare **Logistic Regression**, **Decision Tree**, and **Random Forest** pipelines to predict `Revenue` under class imbalance (`15.47%` positive class).
-        2. **`PageValues` Ablation Analysis:** Quantify how much predictive performance depends on Google Analytics `PageValues` by comparing a 17-feature pipeline against a 16-feature pipeline excluding `PageValues`.
-        3. **Unsupervised Session Behavior Segmentation:** Group shopping sessions using **K-Means Clustering** (strictly excluding `Revenue` from inputs), evaluate $K$ via the **Elbow Method** and **Silhouette Score**, and compare post-clustering purchase rates.
-
-        **Research Questions:**
-        - *RQ1:* How accurately can supervised classifiers distinguish purchasing sessions (`Revenue = True`) from non-purchasing sessions in terms of Precision, Recall, F1-score, ROC-AUC, and PR-AUC?
-        - *RQ2:* To what extent does excluding `PageValues` change classification performance across metrics?
-        - *RQ3:* What distinct session behavior segments emerge from K-Means clustering on page visit, duration, and bounce/exit features, and how do purchase rates vary across those segments *after* clustering?
+        | Role | Typical user | What they can do |
+        |---|---|---|
+        | **Admin** | Manager / Data scientist | Everything, plus data preprocessing and the **Admin Panel** (users, login activity, prediction usage) |
+        | **Staff** | Marketing / business analyst | View the dashboard, explore data, run purchase predictions, view session segments |
         """
     )
+    st.caption("Access is controlled by login. Staff cannot open admin-only pages.")
 
 # =============================================================================
-# 2. DATASET DESCRIPTION, SOURCE & OFFICIAL CITATION
+# 2. SYSTEM FEATURES (PAGES)
 # =============================================================================
-with ui.chart_card("3. Dataset Description, Official Source & Citation", "Verified from data/raw/online_shoppers_intention.csv"):
-    d1, d2 = st.columns([1.25, 1])
-    with d1:
-        st.markdown(
-            f"""
-            - **Dataset Name:** UCI Online Shoppers Purchasing Intention Dataset
-            - **Official Repository URL:** https://archive.ics.uci.edu/dataset/468/online+shoppers+purchasing+intention+dataset
-            - **Verified Dimensions:** **`{val_report['n_rows']:,}` sessions** $\\times$ **`{val_report['n_cols']}` columns** (`17` input features + `Revenue` target)
-            - **Target Distribution (`Revenue`):**
-              - `False` (No Purchase): **`10,422` sessions (`84.53%`)**
-              - `True` (Purchase): **`1,908` sessions (`15.47%`)**
-            - **Data Completeness:** **`0` missing values** across all 18 columns; **`125` exact duplicate rows** (`1.01%`) surfaced for user-confirmed handling.
-            - **Scope Note:** The dataset was formed so that each session belongs to a different user over a 1-year period to avoid any tendency to a specific campaign, special day, user profile, or period.
-            """
-        )
-    with d2:
-        ui.note(
-            "<b>Official License & Academic Citation:</b><br>"
-            "Licensed under <b>Creative Commons Attribution 4.0 International (CC BY 4.0)</b>.<br><br>"
-            "<i>Sakar, C. &amp; Kastro, Y. (2018). Online Shoppers Purchasing Intention Dataset. "
-            "UCI Machine Learning Repository. https://doi.org/10.24432/C5F88Q.</i><br><br>"
-            "<i>Sakar, C.O., Polat, S.O., Katircioglu, M. et al. (2019). Real-time prediction of online shoppers' "
-            "purchasing intention using multilayer perceptron and LSTM recurrent neural networks. "
-            "Neural Computing and Applications, 31, 6893–6908.</i>"
-        )
-
-# =============================================================================
-# 3. CRISP-DM METHODOLOGY & ML PIPELINE ARCHITECTURE
-# =============================================================================
-with ui.chart_card("4. CRISP-DM Data Science Methodology", "Six-phase lifecycle implemented across the application"):
-    crisp_rows = [
-        {"CRISP-DM Phase": "1. Business Understanding", "Implementation in App": "Page 1 (Dashboard) & Page 6 (About Project)", "Methodological Focus": "Define session conversion KPIs, class imbalance challenges, and segmentation objectives."},
-        {"CRISP-DM Phase": "2. Data Understanding", "Implementation in App": "Page 2 (Dataset Explorer & 4-Section EDA)", "Methodological Focus": "Audit schema, dtypes, 125 exact duplicates, feature distributions, and correlation structure."},
-        {"CRISP-DM Phase": "3. Data Preparation", "Implementation in App": "Page 3 (Data Preprocessing) & src/preprocessing.py", "Methodological Focus": "User-confirmed duplicate handling + separate ColumnTransformer pipelines fitted strictly on X_train."},
-        {"CRISP-DM Phase": "4. Modeling", "Implementation in App": "Page 4 (Purchase Prediction) & Page 5 (Session Segmentation)", "Methodological Focus": "Train Logistic Regression, Decision Tree, Random Forest + K-Means session clustering (Revenue excluded)."},
-        {"CRISP-DM Phase": "5. Evaluation", "Implementation in App": "Page 4 (Metrics, ROC/PR, PageValues Study) & Page 5 (Elbow/Silhouette)", "Methodological Focus": "Evaluate Precision, Recall, F1, ROC-AUC, PR-AUC, Confusion Matrix, PageValues ablation, and Silhouette."},
-        {"CRISP-DM Phase": "6. Deployment", "Implementation in App": "streamlit_app.py (6 Pages) + Joblib Model Persistence", "Methodological Focus": "Interactive session prediction with local history export and reproducible segment assignment export."},
+with ui.chart_card("System Features", "What each page is for"):
+    features = [
+        {"Page": "Dashboard", "Purpose": "Filter sessions and see KPIs and 6 charts: purchase rate, monthly trend, visitor types, weekend split, browsing behavior.", "Roles": "Admin, Staff"},
+        {"Page": "Dataset Explorer & EDA", "Purpose": "Browse the raw data, check data quality, and view distributions and correlations.", "Roles": "Admin, Staff"},
+        {"Page": "Data Preprocessing", "Purpose": "Prepare the data (for example duplicate handling) before model training.", "Roles": "Admin"},
+        {"Page": "Purchase Prediction", "Purpose": "Train and compare models, then enter a session's details to get a purchase probability. Your prediction history is saved per user and can be exported to CSV.", "Roles": "Admin, Staff"},
+        {"Page": "Session Segmentation", "Purpose": "Group sessions into behavior segments and compare purchase rates between segments.", "Roles": "Admin, Staff"},
+        {"Page": "Admin Panel", "Purpose": "Review user accounts, login/logout activity, and predictions per user.", "Roles": "Admin"},
     ]
-    st.dataframe(pd.DataFrame(crisp_rows), use_container_width=True, hide_index=True)
+    st.dataframe(pd.DataFrame(features), use_container_width=True, hide_index=True)
 
-m1, m2 = st.columns(2)
-with m1, ui.chart_card("5. Supervised Classification & Evaluation Methodology"):
+# =============================================================================
+# 3. HOW TO USE
+# =============================================================================
+h1, h2 = st.columns(2)
+with h1, ui.chart_card("Quick Start Guide", "How to use the system"):
     st.markdown(
         """
-        - **Splitting & Cross-Validation:** Default **80/20 stratified train/test split** (`random_state=42`) paired with **Stratified 5-Fold Cross-Validation** on the training split.
-        - **Leakage Prevention:** `SimpleImputer`, `StandardScaler`/`RobustScaler`/`MinMaxScaler`, and `OneHotEncoder(handle_unknown='ignore')` are encapsulated inside a Scikit-learn `Pipeline` and fitted **only on training folds**.
-        - **Imbalance & Evaluation Metrics:** Because `84.53%` of sessions are non-purchases, accuracy alone is insufficient. We evaluate **Precision**, **Recall**, **F1-Score**, **ROC-AUC**, **PR-AUC**, **Confusion Matrix**, and the full **Classification Report**.
+        1. **Sign in** with your account (or a demo account on localhost).
+        2. Open the **Dashboard** and use the filters (Month, Visitor Type, Weekend, Revenue) to focus on a group of sessions.
+        3. Go to **Purchase Prediction**, open the *Interactive Purchase Prediction* tab, enter session details, and click **Predict**.
+        4. Review past results in the *Prediction History* tab or export them to CSV.
+        5. Open **Session Segmentation** to see behavior groups.
+        6. Click **Logout** in the sidebar when finished.
         """
     )
 
-with m2, ui.chart_card("6. Unsupervised Session Segmentation Methodology"):
+with h2, ui.chart_card("Data & Technology", "What powers the system"):
     st.markdown(
-        """
-        - **Behavioral Feature Set:** Starts with 9 core session activity, duration, bounce/exit, and special-day features, with optional inclusion of `PageValues`, `Month`, `VisitorType`, and `Weekend`.
-        - **Strict Target Exclusion:** `Revenue` is never passed to K-Means. All numeric features are scaled (with optional `log1p` transform) so Euclidean distance is not dominated by raw duration seconds.
-        - **Cluster Selection & Interpretation:** Evaluated across $K = 2 \\dots 8$ via **Inertia (Elbow Method)** and **Silhouette Score**, projected onto **2-D PCA**, and profiled from actual cluster feature means before comparing post-clustering purchase rates.
+        f"""
+        - **Data source:** UCI *Online Shoppers Purchasing Intention* dataset — **{val_report['n_rows']:,} sessions**, **{val_report['n_cols']} columns**, licensed CC BY 4.0.
+        - **Interface:** Streamlit (Python web app) with interactive Plotly charts.
+        - **Machine learning:** scikit-learn models (Logistic Regression, Decision Tree, Random Forest) and K-Means clustering.
+        - **Access control:** login with Admin / Staff roles and an activity log.
         """
     )
 
 # =============================================================================
-# 4. ACTUAL EXPERIMENTAL RESULTS (LOADED FROM SAVED MODELS)
+# 4. LIMITATIONS
 # =============================================================================
-with ui.chart_card("7. Actual Experimental Results (Live from Saved Models)", "Automatically populated from models/classification/ and models/clustering/"):
-    saved_cls = model_manager.list_saved_classifiers()
-    if saved_cls:
-        st.markdown("**Saved Supervised Classification Results (Held-Out Test Set & 5-Fold CV):**")
-        exp_rows = []
-        for m in saved_cls[:6]:
-            tm = m.get("test_metrics", {})
-            cvm = m.get("cv_metrics", {})
-            tc = m.get("training_config", {})
-            exp_rows.append({
-                "Model ID": m.get("model_id"),
-                "Algorithm": m.get("model_name"),
-                "Features": len(m.get("selected_features", [])),
-                "Includes PageValues": tc.get("includes_pagevalues", True),
-                "CV F1": cvm.get("f1"),
-                "Test Precision": tm.get("precision"),
-                "Test Recall": tm.get("recall"),
-                "Test F1": tm.get("f1"),
-                "Test ROC-AUC": tm.get("roc_auc"),
-                "Test PR-AUC": tm.get("pr_auc"),
-                "Test Accuracy": tm.get("accuracy"),
-            })
-        st.dataframe(pd.DataFrame(exp_rows), use_container_width=True, hide_index=True)
-    else:
-        st.info("Train models on **Page 4 (Purchase Prediction)** to populate live classification results here.")
-
-    km_meta_path = model_manager.CLUSTERING_DIR / "active_kmeans_metadata.json"
-    if km_meta_path.exists():
-        try:
-            km_meta = json.loads(km_meta_path.read_text(encoding="utf-8"))
-            st.markdown(
-                f"**Latest K-Means Session Segmentation Run:** `K = {km_meta.get('n_clusters')}` clusters across "
-                f"`{km_meta.get('n_sessions'):,}` sessions · **Silhouette Score:** `{km_meta.get('silhouette_score'):.4f}` · "
-                f"**Inertia:** `{km_meta.get('inertia'):,.1f}` · **Davies–Bouldin Index:** `{km_meta.get('davies_bouldin_index'):.3f}`."
-            )
-        except Exception:
-            pass
-
-# =============================================================================
-# 5. LIMITATIONS & REFERENCES
-# =============================================================================
-l1, l2 = st.columns(2)
-with l1, ui.chart_card("8. Methodological Limitations"):
+with ui.chart_card("Things to Know", "System limitations"):
     st.markdown(
         """
-        1. **Session-Level Scope (Not Long-Term Customer Identities):** Each record represents a single shopping session rather than a longitudinal customer history. Segments represent **session behavior segments**, not lifetime customer value or loyalty tiers.
-        2. **Completed-Session Summaries vs. Real-Time Prediction:** The UCI dataset aggregates page counts, durations, exit rates, and `PageValues` over the full session. Predictions estimate purchase outcomes from session summaries and have **not** been validated for real-time early-session interception.
-        3. **Predictions Are Statistical Estimates:** A predicted class of `1` (`Purchase`) is a probabilistic model output, never a confirmed transaction.
-        """
-    )
-
-with l2, ui.chart_card("9. Academic References"):
-    st.markdown(
-        """
-        1. **Sakar, C. & Kastro, Y. (2018).** *Online Shoppers Purchasing Intention Dataset.* UCI Machine Learning Repository. https://doi.org/10.24432/C5F88Q.
-        2. **Sakar, C.O., Polat, S.O., Katircioglu, M., & Kastro, Y. (2019).** *Real-time prediction of online shoppers' purchasing intention using multilayer perceptron and LSTM recurrent neural networks.* Neural Computing and Applications, 31(10), 6893–6908.
-        3. **Chapman, P., et al. (2000).** *CRISP-DM 1.0: Step-by-step data mining guide.* SPSS Inc.
-        4. **Pedregosa, F., et al. (2011).** *Scikit-learn: Machine Learning in Python.* Journal of Machine Learning Research, 12, 2825–2830.
+        - A prediction is a **statistical estimate**, not a confirmed purchase.
+        - Each record is one **shopping session**, not a long-term customer profile.
+        - Predictions use summaries of completed sessions and are **not designed for real-time interception** during a live visit.
+        - The login uses **mock demo accounts** and is intended for local demos.
         """
     )
