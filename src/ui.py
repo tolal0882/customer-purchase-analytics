@@ -49,8 +49,12 @@ html, body, [class*="css"], .stApp {{
     background-attachment: fixed;
 }}
 header[data-testid="stHeader"] {{
-    background: rgba(243, 247, 243, 0.72);
-    backdrop-filter: blur(8px);
+    background: transparent !important;
+}}
+[data-testid="stDeployButton"],
+[data-testid="stMainMenu"],
+#MainMenu {{
+    display: none !important;
 }}
 .block-container {{
     padding-top: 1.5rem !important;
@@ -206,6 +210,95 @@ section[data-testid="stSidebar"] a[data-testid="stSidebarNavLink"]:focus-visible
     display: inline-block; margin-top: 0.25rem;
     padding: 0.08rem 0.6rem; border-radius: 999px;
     font-size: 0.7rem; font-weight: 700; color: {C['forest']} !important;
+}}
+/* Sidebar Logout Button — soft rose glass -> red liquid glass on hover/hold */
+section[data-testid="stSidebar"] .st-key-logout_btn button {{
+    background: linear-gradient(145deg, rgba(255, 240, 242, 0.85), rgba(255, 224, 228, 0.58)) !important;
+    border: 1px solid rgba(220, 53, 69, 0.28) !important;
+    color: #B02A37 !important;
+    border-radius: 14px !important;
+    font-weight: 700 !important;
+    box-shadow: 0 6px 14px -8px rgba(176, 42, 55, 0.25), inset 0 1px 0 rgba(255,255,255,0.9) !important;
+    transition: all 0.16s cubic-bezier(.2,.8,.2,1) !important;
+}}
+section[data-testid="stSidebar"] .st-key-logout_btn button * {{ color: #B02A37 !important; }}
+section[data-testid="stSidebar"] .st-key-logout_btn button:hover {{
+    background: linear-gradient(145deg, rgba(220, 53, 69, 0.90), rgba(176, 42, 55, 0.82)) !important;
+    border-color: rgba(255, 255, 255, 0.55) !important;
+    color: #FFFFFF !important;
+    transform: translateY(-1px);
+    box-shadow: 0 10px 20px -8px rgba(192, 57, 43, 0.55), inset 0 1.5px 0 rgba(255,255,255,0.45) !important;
+}}
+section[data-testid="stSidebar"] .st-key-logout_btn button:hover * {{ color: #FFFFFF !important; }}
+section[data-testid="stSidebar"] .st-key-logout_btn button:active {{
+    background: linear-gradient(145deg, rgba(146, 43, 33, 0.95), rgba(120, 30, 22, 0.92)) !important;
+    border-color: rgba(255, 180, 180, 0.55) !important;
+    color: #FFFFFF !important;
+    transform: scale(0.965);
+    box-shadow: inset 0 3px 10px rgba(0,0,0,0.35), 0 0 0 3px rgba(220, 53, 69, 0.22) !important;
+    transition-duration: 0.06s !important;
+}}
+section[data-testid="stSidebar"] .st-key-logout_btn button:active * {{ color: #FFFFFF !important; }}
+
+/* Sticky Frosted-Glass Top Navbar (applied to outer Streamlit container so it sticks on body scroll) */
+div[data-testid="stElementContainer"]:has(.glass-navbar),
+div[data-testid="element-container"]:has(.glass-navbar) {{
+    position: sticky !important;
+    top: 0.65rem !important;
+    z-index: 999 !important;
+}}
+.glass-navbar {{
+    position: relative;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.8rem;
+    flex-wrap: wrap;
+    background: linear-gradient(135deg, rgba(255,255,255,0.82) 0%, rgba(246,251,247,0.66) 100%);
+    -webkit-backdrop-filter: blur(22px) saturate(180%);
+    backdrop-filter: blur(22px) saturate(180%);
+    border: 1px solid rgba(255,255,255,0.92);
+    border-radius: 18px;
+    padding: 0.65rem 1.2rem;
+    margin-bottom: 1rem;
+    box-shadow:
+        0 12px 28px -10px rgba(21, 62, 45, 0.18),
+        0 2px 6px rgba(21, 62, 45, 0.05),
+        inset 0 1.5px 0 rgba(255,255,255,0.98);
+}}
+.glass-navbar .gn-left {{
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    flex-wrap: wrap;
+    font-size: 0.85rem;
+    color: {C['muted']};
+}}
+.glass-navbar .gn-brand {{
+    font-weight: 800;
+    color: {C['forest']};
+    letter-spacing: -0.01em;
+}}
+.glass-navbar .gn-sep {{ opacity: 0.45; }}
+.glass-navbar .gn-sec {{ font-weight: 500; color: {C['muted']}; }}
+.glass-navbar .gn-active {{
+    font-weight: 700;
+    color: #FFFFFF;
+    background: linear-gradient(145deg, #3A9B6A, {C['primary']});
+    border: 1px solid rgba(255,255,255,0.45);
+    padding: 0.2rem 0.85rem;
+    border-radius: 999px;
+    box-shadow: 0 6px 14px -6px rgba(47, 133, 90, 0.65), inset 0 1px 0 rgba(255,255,255,0.4);
+}}
+.glass-navbar .gn-user {{
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: {C['forest']};
+    background: rgba(255,255,255,0.78);
+    border: 1px solid rgba(255,255,255,0.95);
+    padding: 0.22rem 0.8rem;
+    border-radius: 999px;
+    box-shadow: 0 2px 6px rgba(21, 62, 45, 0.08), inset 0 1px 0 #FFFFFF;
 }}
 
 /* Consistent Page Header Card — liquid glass */

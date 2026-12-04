@@ -163,7 +163,7 @@ def main(use_file_paths: bool = True) -> None:
 
     auth.render_sidebar_badge()
 
-    # 3.3b Top navigation bar showing the currently selected section & feature name
+    # 3.3b Fixed/Sticky Frosted-Glass Top Navbar showing the active section & feature name
     active_section = "Navigation"
     for sec_name, pages in allowed_nav.items():
         if nav in pages:
@@ -172,15 +172,15 @@ def main(use_file_paths: bool = True) -> None:
     me = auth.current_user() or {}
     user_pill = f"{me.get('display_name', 'User')} · {me.get('role', 'Guest')}"
     st.markdown(
-        f'<div class="top-navbar">'
-        f'  <div class="tn-crumb">'
-        f'    <span class="tn-brand">Online Shoppers ML</span>'
-        f'    <span class="tn-sep">›</span>'
-        f'    <span>{ui.esc(active_section)}</span>'
-        f'    <span class="tn-sep">›</span>'
-        f'    <span class="tn-active">{ui.esc(nav.title)}</span>'
+        f'<div class="glass-navbar">'
+        f'  <div class="gn-left">'
+        f'    <span class="gn-brand">Online Shoppers ML</span>'
+        f'    <span class="gn-sep">›</span>'
+        f'    <span class="gn-sec">{ui.esc(active_section)}</span>'
+        f'    <span class="gn-sep">›</span>'
+        f'    <span class="gn-active">{ui.esc(nav.title)}</span>'
         f'  </div>'
-        f'  <div class="tn-user">{ui.esc(user_pill)}</div>'
+        f'  <div class="gn-user">{ui.esc(user_pill)}</div>'
         f'</div>',
         unsafe_allow_html=True,
     )
