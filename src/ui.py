@@ -40,7 +40,13 @@ html, body, [class*="css"], .stApp {{
     color: {C['text']};
 }}
 .stApp {{
-    background: radial-gradient(circle at top right, #E7F2EA 0%, {C['background']} 42%, #EDF3EE 100%);
+    background:
+        radial-gradient(900px 520px at 8% 4%, rgba(167, 201, 87, 0.38), transparent 60%),
+        radial-gradient(800px 560px at 96% 10%, rgba(47, 133, 90, 0.30), transparent 60%),
+        radial-gradient(900px 640px at 70% 100%, rgba(120, 190, 210, 0.28), transparent 60%),
+        radial-gradient(700px 500px at 0% 90%, rgba(21, 62, 45, 0.16), transparent 60%),
+        linear-gradient(160deg, #EAF4EC 0%, #F3F8F4 50%, #E6F0EA 100%);
+    background-attachment: fixed;
 }}
 header[data-testid="stHeader"] {{
     background: rgba(243, 247, 243, 0.72);
@@ -54,38 +60,54 @@ header[data-testid="stHeader"] {{
     max-width: 100% !important;
 }}
 
-/* Sidebar Styling */
+/* Sidebar Styling — light frosted glass (macOS-style) */
 section[data-testid="stSidebar"] {{
-    background: linear-gradient(180deg, #103123 0%, {C['forest']} 55%, #1A4B37 100%);
-    border-right: 1px solid rgba(255,255,255,0.08);
-    box-shadow: 4px 0 24px rgba(16, 49, 35, 0.12);
+    background: linear-gradient(180deg, rgba(255,255,255,0.68) 0%, rgba(232,244,236,0.58) 100%);
+    -webkit-backdrop-filter: blur(32px) saturate(190%);
+    backdrop-filter: blur(32px) saturate(190%);
+    border-right: 1px solid rgba(255,255,255,0.85);
+    box-shadow: 8px 0 32px -12px rgba(21, 62, 45, 0.18), inset -1px 0 0 rgba(21,62,45,0.04);
 }}
-section[data-testid="stSidebar"] * {{ color: #ECF4EE; }}
-section[data-testid="stSidebar"] hr {{ border-color: rgba(255,255,255,0.14); }}
+section[data-testid="stSidebar"] * {{ color: {C['text']}; }}
+section[data-testid="stSidebar"] hr {{ border-color: rgba(21,62,45,0.10); }}
+
+/* Sidebar buttons (Logout etc.): white glass pill */
 section[data-testid="stSidebar"] button {{
-    background: rgba(255,255,255,0.10) !important;
-    border: 1px solid rgba(255,255,255,0.18) !important;
-    color: #FFFFFF !important;
-    border-radius: 10px !important;
-    font-weight: 600 !important;
-    transition: all 0.18s ease !important;
+    background: linear-gradient(145deg, rgba(255,255,255,0.92), rgba(255,255,255,0.60)) !important;
+    border: 1px solid rgba(255,255,255,0.95) !important;
+    color: {C['forest']} !important;
+    border-radius: 14px !important;
+    font-weight: 700 !important;
+    box-shadow: 0 6px 14px -8px rgba(21,62,45,0.35), inset 0 1px 0 #FFFFFF !important;
+    transition: all 0.18s cubic-bezier(.2,.8,.2,1) !important;
 }}
+section[data-testid="stSidebar"] button * {{ color: {C['forest']} !important; }}
 section[data-testid="stSidebar"] button:hover {{
-    background: rgba(167, 201, 87, 0.22) !important;
-    border-color: {C['accent']} !important;
+    background: linear-gradient(145deg, #FFFFFF, rgba(231,243,235,0.85)) !important;
+    border-color: rgba(47,133,90,0.45) !important;
+    transform: translateY(-1px);
+    box-shadow: 0 10px 20px -8px rgba(21,62,45,0.40), inset 0 1px 0 #FFFFFF !important;
+}}
+section[data-testid="stSidebar"] button:active {{
+    background: linear-gradient(145deg, rgba(47,133,90,0.22), rgba(47,133,90,0.12)) !important;
+    border-color: rgba(47,133,90,0.55) !important;
+    transform: scale(0.97);
+    box-shadow: inset 0 3px 8px rgba(21,62,45,0.22) !important;
+    transition-duration: 0.06s !important;
 }}
 
 /* Categorized Native Sidebar Navigation with Vector Brand Icon */
 section[data-testid="stSidebar"] [data-testid="stSidebarNav"]::before {{
     content: "Online Shoppers ML";
     display: block;
-    font-weight: 700;
+    font-weight: 800;
     font-size: 1.08rem;
-    color: #FFFFFF;
+    letter-spacing: -0.01em;
+    color: {C['forest']};
     padding: 1.05rem 1rem 0.85rem 3.15rem;
     margin: 0.25rem 0.5rem 0.5rem;
-    border-bottom: 1px solid rgba(255,255,255,0.14);
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23A7C957'/%3E%3Cpath d='M11 12V10a5 5 0 0 1 10 0v2h3a1 1 0 0 1 1 1v11a3 3 0 0 1-3 3H10a3 3 0 0 1-3-3V13a1 1 0 0 1 1-1h3zm2 0h6v-2a3 3 0 0 0-6 0v2z' fill='%23153E2D'/%3E%3C/svg%3E");
+    border-bottom: 1px solid rgba(21,62,45,0.10);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%232F855A'/%3E%3Cpath d='M11 12V10a5 5 0 0 1 10 0v2h3a1 1 0 0 1 1 1v11a3 3 0 0 1-3 3H10a3 3 0 0 1-3-3V13a1 1 0 0 1 1-1h3zm2 0h6v-2a3 3 0 0 0-6 0v2z' fill='%23FFFFFF'/%3E%3C/svg%3E");
     background-repeat: no-repeat;
     background-position: 0.55rem 0.75rem;
     background-size: 30px 30px;
@@ -93,78 +115,129 @@ section[data-testid="stSidebar"] [data-testid="stSidebarNav"]::before {{
 section[data-testid="stSidebar"] [data-testid="stSidebarNavSeparator"],
 section[data-testid="stSidebar"] [data-testid="stSidebarNavItems"] > div > span {{
     text-transform: uppercase;
-    letter-spacing: 0.07em;
-    font-size: 0.70rem !important;
+    letter-spacing: 0.08em;
+    font-size: 0.68rem !important;
     font-weight: 700 !important;
-    color: {C['accent']} !important;
+    color: {C['primary']} !important;
     opacity: 1 !important;
 }}
 section[data-testid="stSidebar"] a[data-testid="stSidebarNavLink"] {{
-    border-radius: 10px;
-    margin: 2px 8px;
-    padding: 0.48rem 0.75rem;
-    transition: background 0.15s ease;
+    border-radius: 14px;
+    margin: 3px 8px;
+    padding: 0.55rem 0.8rem;
+    border: 1px solid transparent;
+    background: transparent;
+    transition: background 0.18s ease, transform 0.15s cubic-bezier(.2,.8,.2,1), box-shadow 0.18s ease, border-color 0.18s ease;
 }}
+/* NORMAL → HOVER: white frosted pill */
 section[data-testid="stSidebar"] a[data-testid="stSidebarNavLink"]:hover {{
-    background: rgba(255,255,255,0.09);
+    background: linear-gradient(145deg, rgba(255,255,255,0.90), rgba(255,255,255,0.55));
+    border-color: rgba(255,255,255,0.95);
+    transform: translateX(3px);
+    box-shadow: 0 8px 18px -10px rgba(21,62,45,0.40), inset 0 1px 0 #FFFFFF;
 }}
+/* CLICK / HOLD (pressed): tinted green, pushed in */
+section[data-testid="stSidebar"] a[data-testid="stSidebarNavLink"]:active {{
+    background: linear-gradient(145deg, rgba(47,133,90,0.26), rgba(47,133,90,0.14));
+    border-color: rgba(47,133,90,0.50);
+    transform: scale(0.965);
+    box-shadow: inset 0 3px 8px rgba(21,62,45,0.22);
+    transition-duration: 0.06s;
+}}
+/* SELECTED (current page): solid green glass with white text */
 section[data-testid="stSidebar"] a[data-testid="stSidebarNavLink"][aria-current="page"] {{
-    background: {C['primary']} !important;
-    font-weight: 600;
-    box-shadow: inset 3px 0 0 {C['accent']};
+    background: linear-gradient(145deg, #3A9B6A 0%, {C['primary']} 55%, #25704A 100%) !important;
+    border-color: rgba(255,255,255,0.55) !important;
+    box-shadow: 0 10px 20px -8px rgba(47,133,90,0.65), inset 0 1.5px 0 rgba(255,255,255,0.45), inset 0 -2px 4px rgba(0,0,0,0.12);
+}}
+section[data-testid="stSidebar"] a[data-testid="stSidebarNavLink"][aria-current="page"],
+section[data-testid="stSidebar"] a[data-testid="stSidebarNavLink"][aria-current="page"] * {{
+    color: #FFFFFF !important;
+    font-weight: 700;
+}}
+section[data-testid="stSidebar"] a[data-testid="stSidebarNavLink"][aria-current="page"]:hover {{
+    transform: translateX(0);
+}}
+section[data-testid="stSidebar"] a[data-testid="stSidebarNavLink"][aria-current="page"]:active {{
+    transform: scale(0.97);
+}}
+section[data-testid="stSidebar"] a[data-testid="stSidebarNavLink"]:focus-visible {{
+    outline: 2px solid {C['primary']};
+    outline-offset: 2px;
 }}
 
 .side-panel {{
     font-size: 0.80rem;
     line-height: 1.55;
-    background: rgba(255,255,255,0.07);
-    border: 1px solid rgba(255,255,255,0.12);
-    border-radius: 12px;
-    padding: 0.8rem 0.9rem;
+    background: linear-gradient(145deg, rgba(255,255,255,0.85), rgba(255,255,255,0.50));
+    border: 1px solid rgba(255,255,255,0.95);
+    border-radius: 16px;
+    padding: 0.8rem 0.95rem;
     margin: 0;
+    box-shadow: 0 8px 18px -12px rgba(21,62,45,0.35), inset 0 1px 0 #FFFFFF;
 }}
+.side-panel, .side-panel * {{ color: {C['text']} !important; }}
+.side-panel b {{ color: {C['forest']} !important; }}
 
 /* Unified account card (avatar + name + role + Logout) */
 .st-key-user_card {{
-    background: rgba(255,255,255,0.08);
-    border: 1px solid rgba(255,255,255,0.16);
-    border-radius: 14px;
+    background: linear-gradient(145deg, rgba(255,255,255,0.88), rgba(255,255,255,0.52));
+    border: 1px solid rgba(255,255,255,0.95);
+    border-radius: 18px;
     padding: 0.9rem 0.9rem 0.8rem;
     margin-top: 0.75rem;
+    box-shadow: 0 12px 24px -14px rgba(21,62,45,0.40), inset 0 1.5px 0 #FFFFFF;
 }}
 .st-key-user_card .uc-row {{ display: flex; align-items: center; gap: 0.75rem; }}
 .st-key-user_card .uc-avatar {{
     width: 42px; height: 42px; min-width: 42px;
     border-radius: 50%;
-    background: {C['accent']};
-    color: {C['forest']} !important;
+    background: linear-gradient(145deg, #3A9B6A, {C['forest']});
+    color: #FFFFFF !important;
     font-weight: 800; font-size: 1.1rem;
     display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 6px 12px -4px rgba(21,62,45,0.5), inset 0 1px 0 rgba(255,255,255,0.4);
 }}
 .st-key-user_card .uc-label {{
     font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.07em; opacity: 0.7;
 }}
-.st-key-user_card .uc-name {{ font-weight: 700; font-size: 0.95rem; line-height: 1.25; color: #FFFFFF; }}
+.st-key-user_card .uc-name {{ font-weight: 700; font-size: 0.95rem; line-height: 1.25; color: {C['forest']}; }}
 .st-key-user_card .uc-role {{
     display: inline-block; margin-top: 0.25rem;
     padding: 0.08rem 0.6rem; border-radius: 999px;
     font-size: 0.7rem; font-weight: 700; color: {C['forest']} !important;
 }}
 
-/* Consistent Page Header Card */
+/* Consistent Page Header Card — liquid glass */
 .page-header {{
-    background: linear-gradient(135deg, #FFFFFF 0%, #F5FAF6 100%);
-    border: 1px solid {C['border']};
-    border-left: 5px solid {C['primary']};
-    border-radius: 18px;
-    padding: 1.35rem 1.65rem;
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(135deg, rgba(255,255,255,0.72) 0%, rgba(255,255,255,0.38) 100%);
+    -webkit-backdrop-filter: blur(24px) saturate(180%);
+    backdrop-filter: blur(24px) saturate(180%);
+    border: 1px solid rgba(255,255,255,0.75);
+    border-radius: 24px;
+    padding: 1.4rem 1.7rem;
     margin-bottom: 1.25rem;
-    box-shadow: 0 6px 20px rgba(21, 62, 45, 0.06);
+    box-shadow:
+        0 18px 40px -12px rgba(21, 62, 45, 0.22),
+        0 2px 6px rgba(21, 62, 45, 0.06),
+        inset 0 1.5px 0 rgba(255,255,255,0.95),
+        inset 0 -1px 0 rgba(21, 62, 45, 0.06);
     display: flex;
     justify-content: space-between;
     align-items: center;
     gap: 1rem;
     flex-wrap: wrap;
+}}
+.page-header::before {{
+    content: "";
+    position: absolute;
+    top: -60%; left: -10%;
+    width: 55%; height: 220%;
+    background: linear-gradient(105deg, rgba(255,255,255,0.55), rgba(255,255,255,0) 60%);
+    transform: rotate(8deg);
+    pointer-events: none;
 }}
 .page-header .ph-cat {{
     font-size: 0.72rem;
@@ -196,22 +269,50 @@ section[data-testid="stSidebar"] a[data-testid="stSidebarNavLink"][aria-current=
     align-items: center;
 }}
 
-/* KPI Cards */
+/* KPI Cards — 3D liquid glass tiles */
 .kpi {{
-    background: {C['white']};
-    border: 1px solid {C['border']};
-    border-top: 3px solid {C['primary']};
-    border-radius: 16px;
-    padding: 1.08rem 1.25rem;
-    box-shadow: 0 4px 14px rgba(21, 62, 45, 0.05);
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(145deg, rgba(255,255,255,0.78) 0%, rgba(255,255,255,0.40) 100%);
+    -webkit-backdrop-filter: blur(22px) saturate(180%);
+    backdrop-filter: blur(22px) saturate(180%);
+    border: 1px solid rgba(255,255,255,0.8);
+    border-radius: 22px;
+    padding: 1.1rem 1.3rem;
+    box-shadow:
+        0 16px 32px -14px rgba(21, 62, 45, 0.28),
+        0 3px 8px rgba(21, 62, 45, 0.06),
+        inset 0 1.5px 0 rgba(255,255,255,0.95),
+        inset 0 -2px 6px rgba(47, 133, 90, 0.08);
     height: 100%;
-    margin-bottom: 0.75rem;
-    transition: transform 0.18s ease, box-shadow 0.18s ease;
+    margin-bottom: 0.8rem;
+    transition: transform 0.25s cubic-bezier(.2,.8,.2,1), box-shadow 0.25s ease;
+}}
+.kpi::before {{
+    content: "";
+    position: absolute;
+    top: -40%; right: -25%;
+    width: 70%; height: 140%;
+    background: radial-gradient(circle, rgba(167, 201, 87, 0.40), transparent 65%);
+    pointer-events: none;
+}}
+.kpi::after {{
+    content: "";
+    position: absolute;
+    left: 0; top: 0; right: 0; height: 46%;
+    background: linear-gradient(180deg, rgba(255,255,255,0.55), rgba(255,255,255,0));
+    border-radius: 22px 22px 0 0;
+    pointer-events: none;
 }}
 .kpi:hover {{
-    transform: translateY(-2px);
-    box-shadow: 0 8px 22px rgba(21, 62, 45, 0.09);
+    transform: translateY(-4px) scale(1.012);
+    box-shadow:
+        0 24px 44px -14px rgba(21, 62, 45, 0.34),
+        0 4px 10px rgba(21, 62, 45, 0.08),
+        inset 0 1.5px 0 rgba(255,255,255,1),
+        inset 0 -2px 6px rgba(47, 133, 90, 0.10);
 }}
+.kpi .l, .kpi .v, .kpi .h {{ position: relative; z-index: 1; }}
 .kpi .l {{
     font-size: 0.72rem;
     font-weight: 700;
@@ -233,16 +334,26 @@ section[data-testid="stSidebar"] a[data-testid="stSidebarNavLink"][aria-current=
     margin-top: 0.25rem;
 }}
 
-/* Containers & Chart Cards */
+/* Containers & Chart Cards — frosted glass panels */
 div[data-testid="stVerticalBlockBorderWrapper"] {{
-    background: {C['white']};
-    border-radius: 18px !important;
-    border: 1px solid {C['border']} !important;
-    box-shadow: 0 4px 16px rgba(21, 62, 45, 0.05);
-    transition: box-shadow 0.18s ease;
+    background: linear-gradient(145deg, rgba(255,255,255,0.74) 0%, rgba(255,255,255,0.46) 100%) !important;
+    -webkit-backdrop-filter: blur(22px) saturate(170%);
+    backdrop-filter: blur(22px) saturate(170%);
+    border-radius: 24px !important;
+    border: 1px solid rgba(255,255,255,0.78) !important;
+    box-shadow:
+        0 18px 38px -16px rgba(21, 62, 45, 0.26),
+        0 2px 6px rgba(21, 62, 45, 0.05),
+        inset 0 1.5px 0 rgba(255,255,255,0.95),
+        inset 0 -1px 0 rgba(21, 62, 45, 0.05);
+    transition: transform 0.25s cubic-bezier(.2,.8,.2,1), box-shadow 0.25s ease;
 }}
 div[data-testid="stVerticalBlockBorderWrapper"]:hover {{
-    box-shadow: 0 8px 24px rgba(21, 62, 45, 0.08);
+    box-shadow:
+        0 26px 48px -16px rgba(21, 62, 45, 0.32),
+        0 3px 8px rgba(21, 62, 45, 0.07),
+        inset 0 1.5px 0 rgba(255,255,255,1),
+        inset 0 -1px 0 rgba(21, 62, 45, 0.05);
 }}
 div[data-testid="stMetric"] {{
     background: {C['white']};
@@ -456,8 +567,8 @@ def apply_plotly_theme(fig, height: int = 320):
     """Apply consistent Forest Green & clean white styling to any Plotly figure."""
     fig.update_layout(
         height=height,
-        plot_bgcolor="#FFFFFF",
-        paper_bgcolor="#FFFFFF",
+        plot_bgcolor="rgba(0,0,0,0)",
+        paper_bgcolor="rgba(0,0,0,0)",
         font=dict(family="Inter, system-ui, sans-serif", color=C["text"], size=12),
         margin=dict(l=12, r=12, t=28, b=12),
         legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1),
